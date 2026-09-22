@@ -543,7 +543,7 @@ def ref_gene_extraction(ref,gene_coord,gene_list):
             if info["gene"] == gene:
                 start = info["start"]
                 end = info["end"]
-                cds_seq = ref_genome.seq[start-1:end]
+                cds_seq = ref_genome.seq[start:end]
                 if info["strand"] == -1:
                     cds_seq = cds_seq.reverse_complement()
                 cds_record = SeqRecord(cds_seq,id=f"REF_H37Rv_{gene}",description="")
@@ -560,3 +560,5 @@ for gene in gene_list:
 
     with open(combined_path,"a") as f:
         SeqIO.write(ref_record,f,"fasta")
+
+print("DONE")
