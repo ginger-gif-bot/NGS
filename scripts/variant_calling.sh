@@ -4,6 +4,9 @@ echo "=== Run started $(date) ==="
 set -e 
 set -o pipefail
 
+# Calls variants per sample using BCFtools mpileup | call (multiallelic caller, variant sites only).
+# Outputs compressed, indexed VCF files.
+
 source scripts/config.sh
 
 total=$(ls "$SORTED_BAM"/*.bam | wc -l)

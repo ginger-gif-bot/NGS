@@ -4,10 +4,14 @@ echo "=== Run started $(date) ==="
 
 source scripts/config.sh
 
+# Trims adapter sequences and low-quality bases using Trimmomatic (PE mode).
+# Skips already-trimmed samples; failed samples are logged to results/failed_samples.txt.
+
 echo "Starting the trimming ..."
 total=$(ls data/raw_reads/raw_fastq | wc -l )
 count=0
 
+# Remove output from any previously failed samples before retrying.
 if [ -f "results/failed_samples.txt" ]
 then
     while read id

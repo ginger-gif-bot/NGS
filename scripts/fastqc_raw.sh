@@ -4,6 +4,8 @@ echo "=== Run started $(date) ==="
 
 set -e
 
+# Runs FastQC on all raw FASTQ files. Skips files whose reports already exist.
+
 echo "Starting FastQC ..."
 count=0
 total=$(ls data/raw_reads/raw_fastq/ | wc -l)

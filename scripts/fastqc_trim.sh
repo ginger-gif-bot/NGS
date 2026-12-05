@@ -3,6 +3,8 @@ exec > >(tee -a "logs/fastqc_trim.log") 2>&1
 echo "=== Run started $(date) ==="
 set -e
 
+# Runs FastQC on all trimmed FASTQ files. Skips files whose reports already exist.
+
 echo "Starting FastQC ..."
 count=0
 total=$(ls results/trimmed| wc -l)

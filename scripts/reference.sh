@@ -3,6 +3,8 @@ exec > >(tee -a "logs/reference.log") 2>&1
 echo "=== Run started $(date) ==="
 set -e
 
+# Checks that the H37Rv reference FASTA is present and creates BWA index files if missing.
+
 # Finding the reference genome ... -> fetch directly from NCBI
 # Reference genome retrieval:
 # 1. Go to the NCBI Genome database and search for "Mycobacterium tuberculosis".

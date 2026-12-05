@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+# Maps trimmed paired-end reads to the H37Rv reference using BWA-MEM.
+# Writes to a .tmp file first and renames on success to avoid incomplete outputs.
+
 source scripts/config.sh
 
 LOG_DIR="logs/bwa"

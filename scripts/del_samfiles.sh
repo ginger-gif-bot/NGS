@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Verifies all BAM files pass SAMtools quickcheck, then optionally deletes SAM files to free space.
+# Run only after confirming all BAMs are intact.
+
 if samtools quickcheck -v results/sorted/*.sorted.bam 
 then
     echo "ALL BAMs OK -> removing SAM files"

@@ -2,6 +2,8 @@
 set -e
 source scripts/config.sh
 
+# Splits sensitive and resistant ID lists into four batches of 25 and checks for duplicates.
+
 head -25 "$SENSITIVE_IDS" > "metadata/batch_1_S.txt"
 tail -25 "$SENSITIVE_IDS" > "metadata/batch_2_S.txt"
 
@@ -25,6 +27,12 @@ else
     echo "WARNING!! Duplicates ids found"
     echo "$duplicates_R"
 fi
+
+# Safety check: 
+# Checks whether raw FASTQ files have been deleted for a given ID list.
+# Intended to verify cleanup for both sensitive and resistant isolates,
+# but currently set to check resistant IDs only ($RESISTANT_IDS).
+# Change to $SENSITIVE_IDS and re-run to verify the sensitive group.
 
 while read id
 do

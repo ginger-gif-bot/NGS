@@ -5,6 +5,9 @@ set -e
 
 source scripts/config.sh
 
+# Generates a sample-specific consensus genome for each isolate by applying VCF variants
+# to the H37Rv reference. Also produces a chain file for coordinate conversion.
+
 total=$(ls "$VCF_DIR"/*.gz | wc -l)
 count=0
 

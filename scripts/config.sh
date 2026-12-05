@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# Central configuration: paths, directories, and thread count shared across all pipeline scripts.
+
 # Reference genome
 REFERENCE="data/reference/tb_ref_genome/ncbi_dataset/data/GCF_000195955.2/GCF_000195955.2_ASM19595v2_genomic.fna"
 

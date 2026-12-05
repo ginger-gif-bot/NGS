@@ -111,6 +111,6 @@ def file_check(target_gene):
         })
     return files_in_folder
 
-# print(file_check(target_list))
+print(file_check(target_list))
 
 log_file.close() 

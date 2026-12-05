@@ -3,6 +3,8 @@ exec > >(tee -a "logs/sorting_sam.log") 2>&1
 echo "=== Run started $(date) ==="
 set -e
 
+# Sorts SAM alignments by coordinate and indexes the resulting BAM files using SAMtools.
+
 source scripts/config.sh
 
 total=$(ls "$SAM_FILES"/*.sam|wc -l )

@@ -4,6 +4,10 @@ echo "=== Run started $(date) ==="
 
 set -e
 
+# Filters CRyPTIC metadata for sensitive/resistant IDs, downloads SRA archives (prefetch),
+# and converts them to paired FASTQ files (fasterq-dump). 
+# Edit CURRENT_BATCH before each run.
+
 source scripts/config.sh
 # 1. Filtering the data
 
