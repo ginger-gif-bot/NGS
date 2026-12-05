@@ -2,14 +2,19 @@ import os
 from Bio import SeqIO
 from glob import glob
 
+# Three sequential checks on the extracted CDS files:
+#   1. Reading frame check — flags and moves sequences not divisible by 3
+#   2. Duplicate file check — confirms no sample appears twice per gene
+#   3. Group identification — reports whether excluded samples were sensitive or resistant
+
 gene_list = ["rpoB","katG","gyrA"]
 
+# --- 1. Reading frame check ---
 count = 0
 excluded = {}
 for gene in gene_list:
     path = glob(os.path.join("results","cds_seq",gene,"*.fasta"))
     for files in path:
-        # print(files)
         record = SeqIO.read(files,"fasta")
         if len(record.seq)%3 != 0:
             print(f"Frame Issue: {files}")
@@ -19,8 +24,6 @@ for gene in gene_list:
         else:
             count +=1
 print(f"{count} files OK")
-
-
 
 # To move the files with sequence length not divisible by 3 into another folder
 
@@ -34,7 +37,7 @@ for gene,file_list in excluded.items():
         print(f"Moved {filename} -> {excluded_dir}")
 
 
-# To check for duplicate files
+# --- 2. Duplicate file check ---
 id_list = {}
 for gene in gene_list:
     path = glob(os.path.join("results","cds_seq",gene,"*.fasta"))
@@ -45,14 +48,14 @@ for gene in gene_list:
             id_list[gene] = []
         id_list[gene].append(id)
 
-        if len(id_list[gene]) == len(set(id_list[gene])):
-            print("No Duplicates found")
-        else:
-            print(f"{id} duplicte found")
+for gene, ids in id_list.items():
+    if len(ids) == len(set(ids)):
+        print(f"{gene}: no duplicates found")
+    else:
+        duplicates = [x for x in ids if ids.count(x) > 1]
+        print(f"{gene}: duplicates found -> {duplicates}")
 
-# print(id_list["gyrA"])
-
-# To determine the group of excluded samples
+# --- 3. Group identification for excluded samples ---
 with open(os.path.join("metadata","sensitive_ids.txt"),"r") as f:
     sensitive_ids = set(f.read().splitlines())
 

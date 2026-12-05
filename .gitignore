@@ -33,6 +33,7 @@ results/msa/*
 !results/msa/.gitkeep
 results/tree/*
 !results/tree/.gitkeep
+check.sh
 
 # Logs
 logs/*

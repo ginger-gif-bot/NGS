@@ -1,6 +1,10 @@
 import os
 from Bio import SeqIO
+# Generates iTOL colorstrip annotation files for each gene tree.
+# Color encodes resistance status: sensitive (S_ prefix) = pink, resistant (R_ prefix) = yellow.
+# Output files are saved to results/itol/ and loaded manually into iTOL after tree upload.
 
+# COLOR here is just the iTOL fallback; actual per-leaf colors are set in the DATA block below.
 header = "DATASET_COLORSTRIP\nSEPARATOR TAB\nDATASET_LABEL\tResistance Status\nCOLOR\t#ff0000\n\nDATA\n"
 
 

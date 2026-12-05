@@ -5,9 +5,14 @@ from glob import glob
 from datetime import datetime
 from time import time
 
+# Extracts coding sequences of rpoB, katG and gyrA from sample-specific consensus genomes
+# using coordinate liftover from the H37Rv reference annotation.
+# Run directly to perform extraction; import functions without triggering extraction.
+
 ref = os.path.join("data","reference","tb_ref_genome","ncbi_dataset","data","GCF_000195955.2","genomic.gbff")
 
 def gene_name_extraction(ref,gene_name):
+    """Search the reference GenBank file for all CDS features matching a gene name substring."""
     gene_names_list = []
     for records in SeqIO.parse(ref,"genbank"):
         for feature in records.features:
@@ -21,18 +26,10 @@ def gene_name_extraction(ref,gene_name):
     return gene_names_list
 
 # gene_names for TB = rpoB,katG,gyrA
-gene_list = gene_name_extraction(ref,"gyra")
-# print(gene_list)
-def cds_list_extraction(gene_list):
-    cds_list = []
-    for gene in gene_list:
-        cds_list.append(gene["gene_name"])
-    return cds_list
-
-cds_list = cds_list_extraction(gene_list)
 target_list = ["rpoB","katG","gyrA"]
 
 def cds_info(target_gene_list,ref):
+    """Extract coordinates, strand and contig for each target gene from the reference annotation."""
     cds_info = []
     for records in SeqIO.parse(ref,"genbank"):
         for feature in records.features:
@@ -49,20 +46,9 @@ def cds_info(target_gene_list,ref):
     
     return cds_info
 
-# cds_infomation = cds_info(target_list,ref) 
-# print(cds_infomation)
-log_file = open(os.path.join("logs","cds_extraction.log"),"a")
-
-def log(msg):
-    print(msg)
-    log_file.write(msg + "\n")
-    log_file.flush()
-
-log(f"=== Run started {datetime.now()} ===")
-
 def cds_extraction(cds_info):
+    """Extract sample-specific coding sequences using liftover coordinates and write to FASTA files."""
     os.makedirs(os.path.join("results","cds_seq"),exist_ok=True)
-    
 
     for consensus_path in glob(os.path.join("results","consensus","*.fasta")):
         sample_id = os.path.basename(consensus_path).replace(".fasta","")
@@ -98,11 +84,9 @@ def cds_extraction(cds_info):
             elapsed = time() - start_time
             seq_len = end_pos - start_pos
             log(f"{sample_id}_{gene} done in {elapsed:.2f}s ({seq_len%3} frame check)")
-            
-
-# print(cds_extraction(cds_infomation))
 
 def file_check(target_gene):
+    """Return the count of extracted FASTA files per gene in the cds_seq results folder."""
     files_in_folder = []
     for gene in target_gene:
         files = glob(os.path.join("results","cds_seq",gene,"*.fasta"))
@@ -111,6 +95,16 @@ def file_check(target_gene):
         })
     return files_in_folder
 
-print(file_check(target_list))
+if __name__ == "__main__":
+    log_file = open(os.path.join("logs", "cds_extraction.log"), "a")
 
-log_file.close() 
+    def log(msg):
+        print(msg)
+        log_file.write(msg + "\n")
+        log_file.flush()
+
+    log(f"=== Run started {datetime.now()} ===")
+    cds_information = cds_info(target_list, ref)
+    cds_extraction(cds_information)
+    print(file_check(target_list))
+    log_file.close()
