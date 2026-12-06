@@ -41,20 +41,25 @@ NGS_pipeline/
 ├── scripts/
 │   ├── config.sh               # Shared configuration — paths, threads, reference
 │   ├── getting_data.sh         # SRA download and FASTQ conversion
+│   ├── batch.sh                # Split sample IDs into batches for parallel processing
+│   ├── reference.sh            # Reference genome download and BWA indexing
 │   ├── fastqc_raw.sh           # Quality control on raw reads
+│   ├── multiqc_raw.sh          # Aggregate raw QC report
 │   ├── trimming.sh             # Adapter and quality trimming
 │   ├── fastqc_trim.sh          # Quality control on trimmed reads
-│   ├── multiqc_raw.sh          # Aggregate raw QC report
 │   ├── multiqc_trim.sh         # Aggregate trimmed QC report
-│   ├── reference.sh            # Reference genome indexing
 │   ├── bwa_alignment.sh        # Read alignment to reference
-│   ├── samtools_sort.sh        # SAM to sorted, indexed BAM
+│   ├── sorting_sam.sh          # SAM to sorted, indexed BAM
+│   ├── del_samfiles.sh         # Safe SAM deletion after BAM verification
 │   ├── variant_calling.sh      # Variant calling per sample
 │   ├── consensus.sh            # Consensus FASTA + chain file generation
-│   └── cleanup_sams.sh         # Safe SAM deletion after BAM verification
+│   └── msa_tree.sh             # Multiple sequence alignment and phylogenetic tree
 │
 ├── python_scripts/
-│   └── cds_extraction.py       # CDS extraction using annotation + coordinate liftover
+│   ├── cds_extraction.py       # CDS extraction using annotation + coordinate liftover
+│   ├── important_checks.py     # Reading frame, duplicate, and group ID verification
+│   ├── codon_analysis.py       # RSCU, ENC, and GC3 computation
+│   └── colorstrip.py           # iTOL colorstrip annotation file generation
 │
 ├── metadata/                   # Sample accession lists and CRyPTIC metadata
 ├── data/
@@ -96,15 +101,23 @@ Every processing stage reports elapsed time per sample, making it straightforwar
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| SRA Toolkit (prefetch, fasterq-dump) | 3.x | SRA download and FASTQ conversion |
-| FastQC | 0.12.x | Per-sample read quality assessment |
-| MultiQC | 1.x | Aggregate quality reports |
+| SRA Toolkit (prefetch, fasterq-dump) | 2.10.0 | SRA download and FASTQ conversion |
+| FastQC | 0.12.1 | Per-sample read quality assessment |
+| MultiQC | 1.35 | Aggregate quality reports |
 | Trimmomatic | 0.40 | Adapter trimming and quality filtering |
 | BWA | 0.7.19 | Short-read alignment |
-| samtools | 1.x | SAM/BAM processing and indexing |
-| bcftools | 1.24 | Variant calling and consensus generation |
-| Biopython | 1.8x | GBFF parsing and sequence extraction |
-| pyliftover | 0.4 | Coordinate liftover using chain files |
+| SAMtools | 1.21 | SAM/BAM processing and indexing |
+| BCFtools | 1.24 | Variant calling and consensus generation |
+| Biopython | 1.87 | GBFF parsing and sequence extraction |
+| pyliftover | 0.4.1 | Coordinate liftover using chain files |
+| MAFFT | 7.525 | Multiple sequence alignment |
+| IQ-TREE | 3.1.3 | Phylogenetic tree construction |
+| SciPy | 1.18.1 | Statistical testing |
+| Seaborn | 0.13.2 | Statistical visualisation |
+| statsmodels | 0.15.0 | FDR correction |
+| pandas | 3.0.5 | Data manipulation |
+| Matplotlib | 3.11.0 | Plotting |
+| NumPy | 2.5.0 | Numerical computation |
 
 ---
 
@@ -202,15 +215,19 @@ conda create -n bcftools_env -c bioconda -c conda-forge \
 | Stage | Script | Environment |
 |-------|--------|-------------|
 | Download + FASTQ conversion | getting_data.sh | ngs_env |
-| Raw QC | fastqc_raw.sh | qc_env |
+| Batch splitting | batch.sh | ngs_env |
+| Reference download + indexing | reference.sh | ngs_env |
+| Raw QC | fastqc_raw.sh, multiqc_raw.sh | qc_env |
 | Trimming | trimming.sh | trim_env |
-| Trimmed QC | fastqc_trim.sh, multiqc_*.sh | qc_env |
-| Reference indexing + Alignment | reference.sh, bwa_alignment.sh | ngs_env |
-| Sorting | samtools_sort.sh | ngs_env |
+| Trimmed QC | fastqc_trim.sh, multiqc_trim.sh | qc_env |
+| Alignment | bwa_alignment.sh | ngs_env |
+| Sorting | sorting_sam.sh | ngs_env |
+| SAM cleanup | del_samfiles.sh | ngs_env |
 | Variant calling + Consensus | variant_calling.sh, consensus.sh | bcftools_env |
-| CDS extraction | cds_extraction.py | ngs_env |
+| CDS extraction + analysis | cds_extraction.py, important_checks.py, codon_analysis.py, colorstrip.py | ngs_env |
+| MSA + phylogenetic tree | msa_tree.sh | ngs_env |
 
-All scripts were developed and tested on Ubuntu 24.04 (WSL2 on Windows 11) with Python 3.13.
+All scripts were developed and tested on Ubuntu 24.04 (WSL2 on Windows 11) with Python 3.12.13.
 
 ---
 
@@ -222,17 +239,25 @@ All scripts were developed and tested on Ubuntu 24.04 (WSL2 on Windows 11) with 
 conda activate ngs_env
 
 bash scripts/getting_data.sh      # Download + convert SRA
+bash scripts/batch.sh             # Split IDs into batches
+bash scripts/reference.sh         # Download and index reference
 bash scripts/fastqc_raw.sh        # Raw QC
+bash scripts/multiqc_raw.sh       # Aggregate raw QC
 bash scripts/trimming.sh          # Trim reads
 bash scripts/fastqc_trim.sh       # Post-trim QC
-bash scripts/multiqc_raw.sh       # Aggregate raw QC
 bash scripts/multiqc_trim.sh      # Aggregate trimmed QC
-bash scripts/reference.sh         # Index reference
 bash scripts/bwa_alignment.sh     # Align reads
-bash scripts/samtools_sort.sh     # Sort and index BAMs
+bash scripts/sorting_sam.sh       # Sort and index BAMs
+bash scripts/del_samfiles.sh      # Delete SAM files after BAM verified
 bash scripts/variant_calling.sh   # Call variants
 bash scripts/consensus.sh         # Generate consensus + chain files
-python python_scripts/cds_extraction.py  # Extract CDS
+
+python python_scripts/cds_extraction.py    # Extract CDS
+python python_scripts/important_checks.py  # Verify sequences
+python python_scripts/codon_analysis.py    # Compute RSCU, ENC, GC3
+python python_scripts/colorstrip.py        # Generate iTOL annotation files
+
+bash scripts/msa_tree.sh          # MSA + phylogenetic tree
 ```
 
 Or chain stages with automatic handoff:
@@ -251,7 +276,7 @@ bash scripts/fastqc_trim.sh
 - All paths are relative to the project root — always run scripts from `NGS_pipeline/`
 - The pipeline was developed and tested on Ubuntu 24 (WSL2 on Windows 11)
 - Large data files (FASTQ, BAM, VCF, SRA) are excluded from version control via `.gitignore`; only scripts, metadata, and empty directory placeholders (`.gitkeep`) are tracked
-- SAM files are deleted after BAM verification using `cleanup_sams.sh` to manage disk usage
+- SAM files are deleted after BAM verification using `del_samfiles.sh` to manage disk usage
 
 ---
 
