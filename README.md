@@ -2,7 +2,7 @@
 
 A reproducible, end-to-end Bash and Python pipeline for processing paired-end Illumina short-read sequencing data — from raw SRA accessions through to extracted coding sequences (CDS) ready for downstream analysis.
 
-Built as part of an M.Sc. Bioinformatics thesis project. Currently applied to a comparative codon usage bias study of drug-sensitive versus multidrug-resistant *Mycobacterium tuberculosis* isolates using the CRyPTIC consortium dataset.
+Built as part of an M.Sc. II Biotechnology (Integrated Programme) thesis project (Semester IX). Currently applied to a comparative codon usage bias study of drug-sensitive versus multidrug-resistant *Mycobacterium tuberculosis* isolates using the CRyPTIC consortium dataset.
 
 ---
 
@@ -282,5 +282,5 @@ bash scripts/fastqc_trim.sh
 
 ## Author
 Kiran Gupta
-M.Sc. Biotechnology — Integrated Programme  
-Pipeline developed as part of thesis preparation, 2026
+M.Sc. II Biotechnology (Integrated Programme)
+Pipeline developed as part of thesis preparation of Semester IX, 2026
